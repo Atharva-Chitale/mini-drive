@@ -2,9 +2,12 @@ import { readErrorCode, send, sendJson } from "./api.js";
 
 const SENDERS = 3; // how many chunks travel at the same time
 
-export async function findMissing(chunks) {
+export async function findMissing(chunks, savedFile) {
   const hashes = chunks.map((chunk) => chunk.hash);
-  const response = await sendJson("POST", "/api/chunks/check", { hashes });
+  const response = await sendJson("POST", "/api/chunks/check", {
+    fileId: savedFile ? savedFile.id : null,
+    hashes,
+  });
   if (!response.ok) {
     throw new Error(await readErrorCode(response));
   }
@@ -57,7 +60,7 @@ export async function sendChunks(file, chunks, missingHashes, onSent) {
   }
 }
 
-// savedFile is the file we already have with this name, or undefined.
+// savedFile is the file that gets a new version. It is undefined for a new file.
 // Returns { version } or { error }.
 export async function completeFile(file, chunks, savedFile, folderId) {
   const response = await sendJson("POST", "/api/files/complete", {

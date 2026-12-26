@@ -20,6 +20,34 @@ public class FileRepository {
             WHERE f.owner_id = :ownerId AND f.trashed_at IS NULL
             """;
 
+    /** The file, its owner and what this user may do with it. Only files this user can open. */
+    private static final String SELECT_WITH_ACCESS = """
+            SELECT f.id, f.name, owner.email AS owner_email,
+                   f.owner_id = :userId AS owned,
+                   (f.owner_id = :userId OR s.can_edit) AS can_edit,
+                   f.latest_version, v.size_bytes, v.created_at AS saved_at
+            FROM files f
+            JOIN users owner ON owner.id = f.owner_id
+            JOIN file_versions v ON v.file_id = f.id AND v.version_no = f.latest_version
+            LEFT JOIN file_shares s ON s.file_id = f.id AND s.user_id = :userId
+            WHERE f.trashed_at IS NULL
+              AND (f.owner_id = :userId OR s.user_id IS NOT NULL)
+            """;
+
+    // The owner can do everything. Others need a row in file_shares.
+    private static final String USER_CAN_VIEW = """
+             AND f.trashed_at IS NULL
+             AND (f.owner_id = :userId OR EXISTS (
+                   SELECT 1 FROM file_shares s
+                   WHERE s.file_id = f.id AND s.user_id = :userId))
+            """;
+    private static final String USER_CAN_EDIT = """
+             AND f.trashed_at IS NULL
+             AND (f.owner_id = :userId OR EXISTS (
+                   SELECT 1 FROM file_shares s
+                   WHERE s.file_id = f.id AND s.user_id = :userId AND s.can_edit))
+            """;
+
     private final JdbcClient jdbc;
     private final JdbcTemplate jdbcTemplate;
 
@@ -54,12 +82,20 @@ public class FileRepository {
                 .list();
     }
 
-    public Optional<FileInfo> findFile(long ownerId, long fileId) {
-        return jdbc.sql(SELECT_FILES + " AND f.id = :fileId")
-                .param("ownerId", ownerId)
+    public Optional<SharedFile> findFile(long userId, long fileId) {
+        return jdbc.sql(SELECT_WITH_ACCESS + " AND f.id = :fileId")
+                .param("userId", userId)
                 .param("fileId", fileId)
-                .query(FileInfo.class)
+                .query(SharedFile.class)
                 .optional();
+    }
+
+    /** Files that other people shared with this user. */
+    public List<SharedFile> findSharedWith(long userId) {
+        return jdbc.sql(SELECT_WITH_ACCESS + " AND f.owner_id <> :userId ORDER BY lower(f.name), f.id")
+                .param("userId", userId)
+                .query(SharedFile.class)
+                .list();
     }
 
     /** Returns false if this user has no such file. */
@@ -75,30 +111,29 @@ public class FileRepository {
     }
 
     /** Newest version first. */
-    public List<VersionInfo> findVersions(long ownerId, long fileId) {
+    public List<VersionInfo> findVersions(long userId, long fileId) {
         return jdbc.sql("""
-                SELECT v.version_no AS version, v.size_bytes, v.created_at
+                SELECT v.version_no AS version, v.size_bytes, v.created_at, saver.email AS saved_by
                 FROM file_versions v
                 JOIN files f ON f.id = v.file_id
-                WHERE f.id = :fileId AND f.owner_id = :ownerId AND f.trashed_at IS NULL
-                ORDER BY v.version_no DESC
-                """)
+                LEFT JOIN users saver ON saver.id = v.created_by
+                WHERE f.id = :fileId
+                """ + USER_CAN_VIEW + " ORDER BY v.version_no DESC")
                 .param("fileId", fileId)
-                .param("ownerId", ownerId)
+                .param("userId", userId)
                 .query(VersionInfo.class)
                 .list();
     }
 
-    public Optional<StoredVersion> findVersion(long ownerId, long fileId, int version) {
+    public Optional<StoredVersion> findVersion(long userId, long fileId, int version) {
         return jdbc.sql("""
                 SELECT v.id AS version_id, f.name AS file_name, v.size_bytes, v.manifest_hash
                 FROM file_versions v
                 JOIN files f ON f.id = v.file_id
-                WHERE f.id = :fileId AND f.owner_id = :ownerId AND f.trashed_at IS NULL
-                  AND v.version_no = :version
-                """)
+                WHERE f.id = :fileId AND v.version_no = :version
+                """ + USER_CAN_VIEW)
                 .param("fileId", fileId)
-                .param("ownerId", ownerId)
+                .param("userId", userId)
                 .param("version", version)
                 .query(StoredVersion.class)
                 .optional();
@@ -131,15 +166,15 @@ public class FileRepository {
                 .single();
     }
 
-    /** Locks the file row, so two saves of the same file run one after the other. */
-    public Optional<Integer> lockAndGetLatestVersion(long ownerId, long fileId) {
-        return jdbc.sql("""
-                SELECT latest_version FROM files
-                WHERE id = :fileId AND owner_id = :ownerId AND trashed_at IS NULL
-                FOR UPDATE
-                """)
+    /**
+     * Locks the file row, so two saves of the same file run one after the other.
+     * Empty if this user may not change the file.
+     */
+    public Optional<Integer> lockAndGetLatestVersion(long userId, long fileId) {
+        return jdbc.sql("SELECT f.latest_version FROM files f WHERE f.id = :fileId"
+                + USER_CAN_EDIT + " FOR UPDATE")
                 .param("fileId", fileId)
-                .param("ownerId", ownerId)
+                .param("userId", userId)
                 .query(Integer.class)
                 .optional();
     }

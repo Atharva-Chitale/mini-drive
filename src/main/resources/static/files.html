@@ -13,6 +13,8 @@
     <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
     <a href="/files.html" class="current">My files</a>
     <a href="/upload.html">Upload</a>
+    <a href="/shared.html">Shared</a>
+    <a href="/trash.html">Trash</a>
     <div class="account">
       <span id="email"></span>
       <button class="soft small" id="logout">Log out</button>
@@ -36,14 +38,14 @@
 
     <dialog id="folder-dialog">
       <form id="folder-form">
-        <h2>New folder</h2>
+        <h2 id="folder-dialog-title"></h2>
         <label>Name
           <input type="text" name="folderName" maxlength="255" required>
         </label>
         <p class="error" id="folder-error" role="alert"></p>
         <div class="dialog-buttons">
           <button type="button" class="soft" id="cancel">Cancel</button>
-          <button>Create</button>
+          <button>Save</button>
         </div>
       </form>
     </dialog>

@@ -1,5 +1,5 @@
 import { showAccount } from "./account.js";
-import { sendJson } from "./api.js";
+import { send, sendJson } from "./api.js";
 import { makeBadge } from "./badge.js";
 import { formatDate, formatSize } from "./format.js";
 
@@ -11,6 +11,7 @@ const folderForm = document.getElementById("folder-form");
 const folderError = document.getElementById("folder-error");
 
 let lastRequest = 0;
+let folderToRename = null; // null while making a new folder
 
 async function showContents() {
   const text = search.value.trim();
@@ -67,7 +68,31 @@ function makeLink(text, href) {
 function makeFolder(folder) {
   const link = makeLink(folder.name, "/files.html?folder=" + folder.id);
   link.className = "folder";
-  return link;
+
+  const menu = document.createElement("details");
+  menu.className = "folder-menu";
+  const dots = document.createElement("summary");
+  dots.textContent = "\u22ef"; // three dots
+  dots.setAttribute("aria-label", "Actions for " + folder.name);
+  const items = document.createElement("div");
+  items.append(
+    makeButton("Rename", "menu-item", () => openFolderDialog(folder)),
+    makeButton("Delete", "menu-item danger", () => deleteFolder(folder)),
+  );
+  menu.append(dots, items);
+
+  const card = document.createElement("div");
+  card.className = "folder-card";
+  card.append(link, menu);
+  return card;
+}
+
+function makeButton(text, className, onClick) {
+  const button = document.createElement("button");
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", onClick);
+  return button;
 }
 
 function makeFileRow(file, searchText) {
@@ -89,7 +114,8 @@ function makeFileRow(file, searchText) {
   download.className = "button soft small";
 
   const row = document.createElement("li");
-  row.append(makeBadge(file.name), main, size, download);
+  const remove = makeButton("Delete", "danger small", () => deleteFile(file));
+  row.append(makeBadge(file.name), main, size, download, remove);
   return row;
 }
 
@@ -104,17 +130,54 @@ function showEmptyMessage(contents, text) {
 
 search.addEventListener("input", showContents);
 
-document.getElementById("new-folder").addEventListener("click", () => {
-  folderForm.reset();
+// A click anywhere closes the open folder menus, except the one that was just clicked.
+document.addEventListener("click", (event) => {
+  for (const menu of document.querySelectorAll(".folder-menu[open]")) {
+    if (!menu.contains(event.target) || event.target.closest(".menu-item")) {
+      menu.open = false;
+    }
+  }
+});
+
+async function deleteFile(file) {
+  if (!confirm(`Move ${file.name} to the trash?`)) {
+    return;
+  }
+  showResult(await send("DELETE", "/api/files/" + file.id));
+}
+
+async function deleteFolder(folder) {
+  if (!confirm(`Delete the folder ${folder.name}? All files inside will go to the trash.`)) {
+    return;
+  }
+  showResult(await send("DELETE", "/api/folders/" + folder.id));
+}
+
+async function showResult(response) {
+  await showContents();
+  if (!response.ok) {
+    error.textContent = "Could not delete it. Please try again.";
+    error.hidden = false;
+  }
+}
+
+function openFolderDialog(folder) {
+  folderToRename = folder;
+  folderForm.folderName.value = folder ? folder.name : "";
+  document.getElementById("folder-dialog-title").textContent = folder ? "Rename folder" : "New folder";
   folderError.textContent = "";
   dialog.showModal();
-});
+}
+
+document.getElementById("new-folder").addEventListener("click", () => openFolderDialog(null));
 document.getElementById("cancel").addEventListener("click", () => dialog.close());
 
 folderForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = folderForm.folderName.value.trim();
-  const response = await sendJson("POST", "/api/folders", { parentId: folderId, name });
+  const response = folderToRename
+    ? await sendJson("PATCH", "/api/folders/" + folderToRename.id, { name })
+    : await sendJson("POST", "/api/folders", { parentId: folderId, name });
   if (response.ok) {
     dialog.close();
     search.value = "";

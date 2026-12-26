@@ -56,6 +56,55 @@ public class FolderRepository {
                 .single() == 1;
     }
 
+    /** Returns false if this user has no such folder. */
+    public boolean rename(long ownerId, long folderId, String name) {
+        int rows = jdbc.sql("UPDATE folders SET name = :name WHERE id = :folderId AND owner_id = :ownerId")
+                .param("name", name)
+                .param("folderId", folderId)
+                .param("ownerId", ownerId)
+                .update();
+        return rows == 1;
+    }
+
+    /**
+     * This folder and all folders inside it. Empty if this user has no such folder.
+     * The lock stops new files from being added while we delete the folders.
+     */
+    public List<Long> lockWithSubfolders(long ownerId, long folderId) {
+        return jdbc.sql("""
+                WITH RECURSIVE inside AS (
+                  SELECT id FROM folders WHERE id = :folderId AND owner_id = :ownerId
+                  UNION ALL
+                  SELECT child.id FROM folders child JOIN inside ON child.parent_id = inside.id
+                )
+                SELECT id FROM folders WHERE id IN (SELECT id FROM inside) FOR UPDATE
+                """)
+                .param("folderId", folderId)
+                .param("ownerId", ownerId)
+                .query(Long.class)
+                .list();
+    }
+
+    /**
+     * Moves every file in these folders to the trash. They lose their folder,
+     * because it is about to go. A restored file then appears at the top.
+     */
+    public void moveFilesToTrash(List<Long> folderIds) {
+        jdbc.sql("""
+                UPDATE files SET trashed_at = COALESCE(trashed_at, now()), folder_id = NULL
+                WHERE folder_id IN (:folderIds)
+                """)
+                .param("folderIds", folderIds)
+                .update();
+    }
+
+    /** The folders inside go too, because of ON DELETE CASCADE. */
+    public void delete(long folderId) {
+        jdbc.sql("DELETE FROM folders WHERE id = :folderId")
+                .param("folderId", folderId)
+                .update();
+    }
+
     public long create(long ownerId, Long parentId, String name) {
         return jdbc.sql("""
                 INSERT INTO folders (owner_id, parent_id, name)

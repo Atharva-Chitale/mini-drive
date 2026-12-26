@@ -18,6 +18,8 @@ Browser  ->  Spring Boot  ->  PostgreSQL (users, files, versions, lists of piece
                           ->  S3-compatible storage (the bytes)
 ```
 
+You can also put files in folders, bring back old versions and deleted files, and share a file by email so another person can view or edit it.
+
 ## Measured results
 
 A 25 MB CSV file, cut into 75 pieces, in Edge on a laptop with local storage:
@@ -35,6 +37,8 @@ A 25 MB CSV file, cut into 75 pieces, in Edge on a laptop with local storage:
 - **Content-defined chunking.** With fixed 256 KB pieces, one new line at the top would change every piece. A rolling hash over the last 32 bytes picks the cuts instead.
 - **A hash is not a password.** Each piece is stored once for all users, but the server only tells you about pieces *you* uploaded. So nobody can get a file by knowing its hashes.
 - **Two people saving at once.** The file row is locked and every save names the version it started from. In a test with 10 saves at the same time, 1 works and 9 get a conflict error.
+- **Sharing keeps the savings.** An editor never uploaded the owner's pieces. So for a shared file, the check also counts pieces already in that file, but only for people who may edit it. In a test, an editor added one line to a 10 MB file and sent 194 KB.
+- **Safe cleanup.** Files can share pieces, so deleting a file never deletes pieces. An hourly job removes pieces that no version has used for 24 hours.
 - **Low memory.** Uploads and downloads handle one piece at a time and never the whole file.
 
 ## Limits

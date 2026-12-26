@@ -6,7 +6,9 @@ import { formatSize } from "./format.js";
 import { makeSample } from "./sample.js";
 import { completeFile, findMissing, sendChunks } from "./send-file.js";
 
-const folderId = new URLSearchParams(location.search).get("folder"); // null at the top
+const params = new URLSearchParams(location.search);
+const folderId = params.get("folder"); // null at the top
+const fileId = params.get("file"); // set when this page saves a new version of one file
 const place = document.getElementById("place");
 const input = document.getElementById("file");
 const drop = document.getElementById("drop");
@@ -23,9 +25,26 @@ const MESSAGES = {
 };
 
 let savedFiles = [];
+let targetFile = null; // the file from fileId
 let sampleEdits = 0;
 
+async function loadTargetFile() {
+  const response = await fetch("/api/files/" + fileId);
+  if (!response.ok) {
+    throw new Error("Could not load the file: " + response.status);
+  }
+  const file = await response.json();
+  if (!file.canEdit) {
+    throw new Error("This user can only view the file");
+  }
+  targetFile = file;
+  place.textContent = "New version of " + file.name;
+}
+
 async function loadSavedFiles() {
+  if (fileId) {
+    return loadTargetFile();
+  }
   const response = await fetch("/api/files" + (folderId ? "?folderId=" + folderId : ""));
   if (!response.ok) {
     throw new Error("Could not load the files: " + response.status);
@@ -81,10 +100,11 @@ async function upload(file) {
   summary.textContent = "Cutting the file into pieces...";
   const chunks = await cutFile(file, () => {});
 
+  const savedFile = targetFile ?? savedFiles.find((saved) => saved.name === file.name);
   let sentBytes = 0;
   let sentCount = 0;
   async function sendMissing() {
-    const missingHashes = await findMissing(chunks);
+    const missingHashes = await findMissing(chunks, savedFile);
     drawBoxes(chunks, missingHashes);
     await sendChunks(file, chunks, missingHashes, (chunk) => {
       sentBytes += chunk.size;
@@ -95,7 +115,6 @@ async function upload(file) {
   }
 
   await sendMissing();
-  const savedFile = savedFiles.find((saved) => saved.name === file.name);
   let result = await completeFile(file, chunks, savedFile, folderId);
 
   // The server may have cleaned up a chunk in the meantime, so try once more.
@@ -162,6 +181,7 @@ drop.addEventListener("drop", (event) => {
   start(event.dataTransfer.files[0]);
 });
 
+document.getElementById("sample-panel").hidden = fileId !== null;
 input.disabled = true; // until we know which files are already saved
 await showAccount();
 try {

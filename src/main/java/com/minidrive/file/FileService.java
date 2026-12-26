@@ -78,9 +78,10 @@ public class FileService {
     }
 
     public FileDetails getDetails(long userId, long fileId) {
-        FileInfo file = files.findFile(userId, fileId).orElseThrow(this::notFound);
+        SharedFile file = files.findFile(userId, fileId).orElseThrow(this::notFound);
         List<VersionInfo> versions = files.findVersions(userId, fileId);
-        return new FileDetails(file.id(), file.name(), file.latestVersion(), versions);
+        return new FileDetails(file.id(), file.name(), file.ownerEmail(),
+                file.owned(), file.canEdit(), file.latestVersion(), versions);
     }
 
     public StoredVersion getVersion(long userId, long fileId, int version) {
@@ -127,7 +128,7 @@ public class FileService {
 
     private SavedVersion saveVersion(long userId, long fileId, int version,
                                      List<String> hashes, String manifestHash) {
-        long sizeBytes = addUpSizes(userId, hashes);
+        long sizeBytes = addUpSizes(userId, fileId, hashes);
         long versionId = files.createVersion(fileId, version, sizeBytes, manifestHash, userId);
         try {
             files.addChunks(versionId, hashes);
@@ -138,8 +139,8 @@ public class FileService {
         return new SavedVersion(fileId, version);
     }
 
-    private long addUpSizes(long userId, List<String> hashes) {
-        Map<String, Integer> sizes = chunks.findSizes(userId, hashes);
+    private long addUpSizes(long userId, long fileId, List<String> hashes) {
+        Map<String, Integer> sizes = chunks.findSizes(userId, fileId, hashes);
         long total = 0;
         for (String hash : hashes) {
             Integer size = sizes.get(hash);

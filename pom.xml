@@ -32,7 +32,7 @@
 		<spring-boot.run.jvmArguments>-Duser.timezone=UTC</spring-boot.run.jvmArguments>
 		<!-- On my laptop the daily limit is not needed. -->
 		<spring-boot.run.arguments>--limits.daily-mb=100000</spring-boot.run.arguments>
-		<argLine>-Duser.timezone=UTC</argLine>
+		<argLine>-Duser.timezone=UTC -Dcleanup.scheduled=false</argLine>
 	</properties>
 	<dependencyManagement>
 		<dependencies>

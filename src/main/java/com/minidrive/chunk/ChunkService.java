@@ -27,12 +27,12 @@ public class ChunkService {
         this.trafficLimit = trafficLimit;
     }
 
-    public List<String> findMissing(long userId, List<String> hashes) {
-        Set<String> uploadedHashes = chunks.findSizes(userId, hashes).keySet();
+    public List<String> findMissing(long userId, Long fileId, List<String> hashes) {
+        Set<String> knownHashes = chunks.findSizes(userId, fileId, hashes).keySet();
 
         List<String> missingHashes = new ArrayList<>();
         for (String hash : new LinkedHashSet<>(hashes)) { // a file can repeat a chunk
-            if (!uploadedHashes.contains(hash)) {
+            if (!knownHashes.contains(hash)) {
                 missingHashes.add(hash);
             }
         }

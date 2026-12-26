@@ -13,6 +13,8 @@
     <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
     <a href="/files.html">My files</a>
     <a href="/upload.html">Upload</a>
+    <a href="/shared.html">Shared</a>
+    <a href="/trash.html">Trash</a>
     <div class="account">
       <span id="email"></span>
       <button class="soft small" id="logout">Log out</button>
@@ -21,10 +23,26 @@
   <main class="content">
     <div class="title-row">
       <h1 id="name"></h1>
+      <a class="button" id="new-version" hidden>Upload a new version</a>
       <button class="danger" id="trash" hidden>Move to trash</button>
     </div>
+    <p class="muted" id="access"></p>
     <p id="message" role="status"></p>
     <ul class="panel list" id="versions" hidden></ul>
+    <section class="panel" id="sharing" hidden>
+      <h2>Share this file</h2>
+      <p class="muted">The other person needs a Mini Drive account. Only you can share this file.</p>
+      <form class="share-form" id="share-form">
+        <input type="email" name="email" maxlength="254" placeholder="Their email" aria-label="Their email" required>
+        <select name="access" aria-label="What they can do">
+          <option value="view">Can view</option>
+          <option value="edit">Can edit</option>
+        </select>
+        <button>Share</button>
+      </form>
+      <p id="share-message" role="status"></p>
+      <ul class="list" id="people"></ul>
+    </section>
   </main>
 </body>
 </html>

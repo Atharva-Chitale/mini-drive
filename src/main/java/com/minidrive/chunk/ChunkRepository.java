@@ -16,19 +16,36 @@ public class ChunkRepository {
         this.jdbc = jdbc;
     }
 
-    /** Which of these chunks has THIS user uploaded? Returns hash -> size. */
-    public Map<String, Integer> findSizes(long userId, Collection<String> hashes) {
+    /**
+     * Which of these chunks does THIS user not have to send? Returns hash -> size.
+     * That is what they uploaded, plus what is already in the file they are changing.
+     * fileId is null for a new file.
+     */
+    public Map<String, Integer> findSizes(long userId, Long fileId, Collection<String> hashes) {
         Map<String, Integer> sizes = new HashMap<>();
         if (hashes.isEmpty()) {
             return sizes; // "IN ()" is not valid SQL
         }
         jdbc.sql("""
                 SELECT c.hash, c.size_bytes
-                FROM user_chunks uc
-                JOIN chunks c ON c.hash = uc.chunk_hash
-                WHERE uc.user_id = :userId AND uc.chunk_hash IN (:hashes)
+                FROM chunks c
+                WHERE c.hash IN (:hashes)
+                  AND (
+                    EXISTS (
+                      SELECT 1 FROM user_chunks uc
+                      WHERE uc.chunk_hash = c.hash AND uc.user_id = :userId)
+                    OR EXISTS (
+                      SELECT 1 FROM version_chunks vc
+                      JOIN file_versions v ON v.id = vc.version_id
+                      JOIN files f ON f.id = v.file_id
+                      LEFT JOIN file_shares s ON s.file_id = f.id AND s.user_id = :userId
+                      WHERE vc.chunk_hash = c.hash
+                        AND f.id = CAST(:fileId AS BIGINT)
+                        AND f.trashed_at IS NULL
+                        AND (f.owner_id = :userId OR s.can_edit)))
                 """)
                 .param("userId", userId)
+                .param("fileId", fileId)
                 .param("hashes", hashes)
                 .query(row -> {
                     sizes.put(row.getString("hash"), row.getInt("size_bytes"));

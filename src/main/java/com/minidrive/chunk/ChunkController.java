@@ -33,7 +33,8 @@ public class ChunkController {
     @PostMapping("/check")
     public Map<String, List<String>> check(@AuthenticationPrincipal LoggedInUser user,
                                            @Valid @RequestBody CheckRequest request) {
-        return Map.of("missing", chunkService.findMissing(user.getId(), request.hashes()));
+        return Map.of("missing", chunkService.findMissing(
+                user.getId(), request.fileId(), request.hashes()));
     }
 
     @PutMapping("/{hash}")

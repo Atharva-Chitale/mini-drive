@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared with me - Mini Drive</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/shared.js"></script>
+</head>
+<body class="app">
+  <nav class="menu">
+    <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
+    <a href="/files.html">My files</a>
+    <a href="/upload.html">Upload</a>
+    <a href="/shared.html" class="current">Shared</a>
+    <a href="/trash.html">Trash</a>
+    <div class="account">
+      <span id="email"></span>
+      <button class="soft small" id="logout">Log out</button>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="title-row">
+      <h1>Shared with me</h1>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <ul class="panel list" id="files" hidden></ul>
+    <div class="panel empty" id="empty" hidden>
+      <img src="/folder.svg" alt="">
+      <h2>Nothing shared with you yet</h2>
+      <p class="muted">When someone shares a file with your email, it appears here.</p>
+    </div>
+  </main>
+</body>
+</html>
