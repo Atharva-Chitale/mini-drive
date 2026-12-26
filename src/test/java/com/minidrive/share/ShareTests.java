@@ -135,6 +135,8 @@ class ShareTests {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].canEdit").value(false));
 
+        send(riya, get("/api/files")).andExpect(jsonPath("$.files[0].sharedWith").value(1));
+
         send(riya, delete("/api/files/" + fileId + "/shares/" + amit.getId())).andExpect(status().isNoContent());
         send(amit, get("/api/files/" + fileId)).andExpect(status().isNotFound());
         send(amit, get("/api/shared")).andExpect(jsonPath("$.length()").value(0));

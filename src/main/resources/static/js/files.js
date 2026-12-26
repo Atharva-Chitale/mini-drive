@@ -30,7 +30,7 @@ async function showContents() {
   }
   error.hidden = response.ok;
   if (!response.ok) {
-    error.textContent = "This folder could not be opened.";
+    error.textContent = "Could not open this folder.";
     return;
   }
 
@@ -102,6 +102,10 @@ function makeFileRow(file, searchText) {
     details.textContent += `, in ${file.folderName}`;
   }
 
+  if (file.sharedWith > 0) {
+    details.textContent += `, shared with ${file.sharedWith === 1 ? "1 person" : file.sharedWith + " people"}`;
+  }
+
   const main = document.createElement("div");
   main.className = "main";
   main.append(makeLink(file.name, "/file.html?id=" + file.id), details);
@@ -113,9 +117,12 @@ function makeFileRow(file, searchText) {
   const download = makeLink("Download", `/api/files/${file.id}/versions/${file.latestVersion}/download`);
   download.className = "button soft small";
 
+  const share = makeLink("Share", "/file.html?id=" + file.id);
+  share.className = "button soft small";
+  const remove = makeButton("Move to trash", "danger small", () => moveToTrash(file));
+
   const row = document.createElement("li");
-  const remove = makeButton("Delete", "danger small", () => deleteFile(file));
-  row.append(makeBadge(file.name), main, size, download, remove);
+  row.append(makeBadge(file.name), main, size, share, download, remove);
   return row;
 }
 
@@ -124,8 +131,8 @@ function showEmptyMessage(contents, text) {
   document.getElementById("empty").hidden = !isEmpty;
   document.getElementById("empty-title").textContent = text ? "Nothing found" : "Nothing here yet";
   document.getElementById("empty-text").textContent = text
-    ? `No file name contains "${text}".`
-    : "Upload a file, or make a folder first.";
+    ? `No file has "${text}" in its name.`
+    : "Upload your first file, or create a folder.";
 }
 
 search.addEventListener("input", showContents);
@@ -139,26 +146,39 @@ document.addEventListener("click", (event) => {
   }
 });
 
-async function deleteFile(file) {
-  if (!confirm(`Move ${file.name} to the trash?`)) {
-    return;
+async function moveToTrash(file) {
+  const response = await send("DELETE", "/api/files/" + file.id);
+  await showContents();
+  if (response.ok) {
+    showNotice(`${file.name} is in the trash.`, makeButton("Undo", "soft small", () => undoTrash(file)));
+  } else {
+    showNotice("Could not move the file. Please try again.");
   }
-  showResult(await send("DELETE", "/api/files/" + file.id));
+}
+
+async function undoTrash(file) {
+  const response = await send("POST", `/api/trash/${file.id}/restore`);
+  await showContents();
+  showNotice(response.ok ? `${file.name} is back.` : "Could not undo. Please look in the trash.");
 }
 
 async function deleteFolder(folder) {
-  if (!confirm(`Delete the folder ${folder.name}? All files inside will go to the trash.`)) {
+  if (!confirm(`Delete the folder "${folder.name}"? The files inside will move to the trash.`)) {
     return;
   }
-  showResult(await send("DELETE", "/api/folders/" + folder.id));
+  const response = await send("DELETE", "/api/folders/" + folder.id);
+  await showContents();
+  if (response.ok) {
+    showNotice(`The folder "${folder.name}" was deleted. Its files are in the trash.`, makeLink("Open trash", "/trash.html"));
+  } else {
+    showNotice("Could not delete the folder. Please try again.");
+  }
 }
 
-async function showResult(response) {
-  await showContents();
-  if (!response.ok) {
-    error.textContent = "Could not delete it. Please try again.";
-    error.hidden = false;
-  }
+function showNotice(text, ...actions) {
+  const notice = document.getElementById("notice");
+  notice.replaceChildren(text, ...actions);
+  notice.hidden = false;
 }
 
 function openFolderDialog(folder) {

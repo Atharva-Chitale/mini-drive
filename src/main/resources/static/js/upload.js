@@ -19,9 +19,9 @@ const sampleButton = document.getElementById("sample");
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MESSAGES = {
-  FILE_TOO_BIG: "This file is over 25 MB, which is the limit here.",
-  STORAGE_FULL: "Your 50 MB of storage is full, so the upload stopped.",
-  DAILY_LIMIT: "This free site has reached its data limit for today. Please come back tomorrow.",
+  FILE_TOO_BIG: "This file is too big. The limit is 25 MB.",
+  STORAGE_FULL: "Your 50 MB of space is full. Delete some files forever in the trash to free space.",
+  DAILY_LIMIT: "This free site has used all its data for today. Please try again tomorrow.",
 };
 
 let savedFiles = [];
@@ -38,7 +38,7 @@ async function loadTargetFile() {
     throw new Error("This user can only view the file");
   }
   targetFile = file;
-  place.textContent = "New version of " + file.name;
+  place.textContent = "Saving a new version of " + file.name;
 }
 
 async function loadSavedFiles() {
@@ -56,48 +56,77 @@ async function loadSavedFiles() {
   }
 }
 
-function drawBoxes(chunks, missingHashes) {
+// Draws every piece, and counts how much is new and how much is already stored.
+function showPieces(chunks, missingHashes) {
   const missing = new Set(missingHashes);
+  let newCount = 0;
+  let newBytes = 0;
+  let storedBytes = 0;
+
   boxes.replaceChildren();
-  for (const chunk of chunks) {
-    const box = makeBox(chunk.size, missing.has(chunk.hash) ? "box waiting" : "box");
+  chunks.forEach((chunk, i) => {
+    // A file can repeat a piece. It is uploaded once, so only the first one counts as new.
+    const isNew = missing.delete(chunk.hash);
+    if (isNew) {
+      newCount++;
+      newBytes += chunk.size;
+    } else {
+      storedBytes += chunk.size;
+    }
+    const box = makeBox(i + 1, chunk.size, isNew ? "box waiting" : "box");
     box.dataset.hash = chunk.hash;
     boxes.append(box);
-  }
+  });
+
+  showText("new-size", formatSize(newBytes));
+  showText("new-count", countPieces(newCount) + " to upload");
+  showText("stored-size", formatSize(storedBytes));
+  showText("stored-count", countPieces(chunks.length - newCount) + " already stored");
+  document.getElementById("new-bar").style.width = (100 * newBytes) / (newBytes + storedBytes) + "%";
+  document.getElementById("pieces").hidden = chunks.length === 0;
+}
+
+function showText(id, text) {
+  document.getElementById(id).textContent = text;
+}
+
+function countPieces(count) {
+  return count === 1 ? "1 piece" : count + " pieces";
 }
 
 function markSent(chunk) {
-  for (const box of boxes.querySelectorAll(`[data-hash="${chunk.hash}"]`)) {
-    box.className = "box sent";
-  }
+  boxes.querySelector(`.waiting[data-hash="${chunk.hash}"]`).className = "box sent";
 }
 
-// Says in words what the boxes show.
+// Says in words what the picture shows.
 function explain(chunks, sentCount) {
-  if (chunks.length === 0) {
-    return "This file is empty, so there is nothing to cut.";
-  }
   if (chunks.length === 1) {
-    return sentCount === 1
-      ? "This file is small, so it is a single piece. Try a file of a few MB to see it cut into many."
-      : "This file is a single piece, and it was already stored. Nothing had to be sent.";
+    return "This file is small, so it is a single piece. Files of a few MB are split into many pieces.";
   }
-
-  const pieces = `The file was cut into ${chunks.length} pieces. Each box is one piece, and a wider box is a bigger piece. `;
   if (sentCount === 0) {
-    return pieces + "All of them were already stored, so nothing had to be sent.";
+    return "Every piece was already stored, so nothing was uploaded.";
   }
   if (sentCount === chunks.length) {
-    return pieces + "All of them were new, so everything was sent. Now change a little and upload it again.";
+    return "This is the first upload, so every piece is new. Edit the file and upload it again to see the difference.";
   }
-  return pieces + `Only ${sentCount} had to be sent. The others were already stored from before.`;
+  return "Only the new pieces were uploaded. The rest were already stored.";
+}
+
+function describeResult(result, savedFile, sentBytes, file) {
+  if (savedFile && result.version === savedFile.latestVersion) {
+    return `Nothing changed. This file is already saved as version ${result.version}.`;
+  }
+  if (sentBytes === 0) {
+    return `Saved as version ${result.version}. Nothing had to be uploaded.`;
+  }
+  return `Saved as version ${result.version}. Uploaded ${formatSize(sentBytes)} of ${formatSize(file.size)}.`;
 }
 
 async function upload(file) {
   if (file.size > MAX_FILE_BYTES) {
     throw new Error("FILE_TOO_BIG");
   }
-  summary.textContent = "Cutting the file into pieces...";
+  summary.textContent = "Splitting the file into pieces...";
   const chunks = await cutFile(file, () => {});
 
   const savedFile = targetFile ?? savedFiles.find((saved) => saved.name === file.name);
@@ -105,12 +134,12 @@ async function upload(file) {
   let sentCount = 0;
   async function sendMissing() {
     const missingHashes = await findMissing(chunks, savedFile);
-    drawBoxes(chunks, missingHashes);
+    showPieces(chunks, missingHashes);
     await sendChunks(file, chunks, missingHashes, (chunk) => {
       sentBytes += chunk.size;
       sentCount++;
       markSent(chunk);
-      summary.textContent = `Sending... ${formatSize(sentBytes)} so far.`;
+      summary.textContent = `Uploading... ${formatSize(sentBytes)} so far.`;
     });
   }
 
@@ -124,14 +153,14 @@ async function upload(file) {
   }
 
   if (result.error === "NEWER_VERSION") {
-    summary.textContent = "There is a newer version. Choose your file again to save on top of it.";
+    summary.textContent = "Someone saved a newer version while this page was open. Choose your file again to save yours on top.";
   } else if (result.error) {
-    summary.textContent = "This name is already in your files. Choose it again to save a new version.";
+    summary.textContent = "You already have a file with this name. Choose your file again to save it as a new version.";
   } else {
-    summary.textContent =
-      `Saved as version ${result.version}. ` +
-      `Sent ${formatSize(sentBytes)} of ${formatSize(file.size)}.`;
+    summary.textContent = describeResult(result, savedFile, sentBytes, file);
+    showText("new-count", countPieces(sentCount) + " uploaded");
     explanation.textContent = explain(chunks, sentCount);
+    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
   }
 }
 
@@ -142,7 +171,7 @@ async function start(file) {
 
   input.disabled = true;
   sampleButton.disabled = true;
-  boxes.replaceChildren();
+  document.getElementById("pieces").hidden = true;
   explanation.textContent = "";
   document.getElementById("hint").hidden = true;
   document.getElementById("result").hidden = false;
@@ -154,7 +183,7 @@ async function start(file) {
   } catch (error) {
     console.error(error);
     summary.textContent =
-      MESSAGES[error.message] ?? "The upload stopped. Choose the file again and it will continue.";
+      MESSAGES[error.message] ?? "The upload stopped. Choose the file again to continue.";
   }
   input.disabled = false;
   sampleButton.disabled = false;
@@ -167,7 +196,7 @@ input.addEventListener("change", () => start(input.files[0]));
 sampleButton.addEventListener("click", async () => {
   await start(makeSample(sampleEdits));
   sampleEdits++;
-  sampleButton.textContent = "Change one line and upload again";
+  sampleButton.textContent = "Change one line and upload it again";
 });
 
 drop.addEventListener("dragover", (event) => {
@@ -189,5 +218,5 @@ try {
   input.disabled = false;
   sampleButton.disabled = false;
 } catch (error) {
-  drop.querySelector("strong").textContent = "You cannot upload right now. Please reload the page.";
+  drop.querySelector("strong").textContent = "You can't upload here right now. Please reload the page.";
 }

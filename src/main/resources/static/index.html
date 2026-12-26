@@ -6,7 +6,7 @@
   <title>Mini Drive</title>
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
-  <script type="module" src="/js/home.js"></script>
+  <script type="module" src="/js/preview.js"></script>
   <script type="module" src="/js/demo.js"></script>
 </head>
 <body>
@@ -17,53 +17,54 @@
   <main class="home">
     <section class="hero">
       <div>
-        <h1>Change one line. Send one piece.</h1>
-        <p>Mini Drive cuts your file into pieces and uploads only the ones that changed. Older versions stay, so you can always go back.</p>
+        <h1>Edit a file. Upload only the change.</h1>
+        <p>Mini Drive splits a file into pieces and uploads only the ones that changed. You can go back to older versions and share files with other people.</p>
         <button id="try-demo">Try demo</button>
         <a class="button soft" href="/signup.html">Create an account</a>
-        <p class="muted small-text">The demo makes a temporary account just for you. No email needed.</p>
+        <p class="muted small-text">The demo gives you a temporary account. No email needed.</p>
         <p class="error" id="error" role="alert"></p>
       </div>
-      <div class="panel">
-        <div class="result">
-          <span class="badge">CSV</span>
-          <div>
-            <strong>sales.csv, version 2</strong>
-            <span class="muted">Sent 0.1 MB of 25 MB</span>
-          </div>
+      <div class="panel preview">
+        <h3>First upload</h3>
+        <p class="muted">75 pieces uploaded, 25 MB</p>
+        <div class="squares" id="first-upload"></div>
+        <h3>After adding one line</h3>
+        <p class="muted">1 piece uploaded, 0.1 MB</p>
+        <div class="squares" id="second-upload"></div>
+        <div class="legend">
+          <span><i class="box sent"></i> Uploaded</span>
+          <span><i class="box"></i> Already stored</span>
         </div>
-        <div class="boxes" id="boxes"></div>
-        <p class="muted">A real test: one line was added at the top. Only the yellow piece was sent, the other 74 were already stored.</p>
       </div>
     </section>
 
     <section class="two-columns">
       <div class="panel">
-        <h2>What gets sent when you edit</h2>
+        <h2>How much is uploaded</h2>
         <p class="muted">Measured with a 25 MB CSV file.</p>
         <dl class="compare">
           <dt><span>First upload</span> <strong>25 MB</strong></dt>
           <dd><i style="width: 100%"></i></dd>
           <dt><span>One line added at the top</span> <strong>0.1 MB</strong></dt>
           <dd><i style="width: 0.4%"></i></dd>
-          <dt><span>One middle line made longer</span> <strong>0.4 MB</strong></dt>
+          <dt><span>One line in the middle made longer</span> <strong>0.4 MB</strong></dt>
           <dd><i style="width: 1.6%"></i></dd>
-          <dt><span>Same file again</span> <strong>0 MB</strong></dt>
+          <dt><span>Same file, no changes</span> <strong>0 MB</strong></dt>
           <dd></dd>
         </dl>
       </div>
       <div class="panel">
         <h2>How it works</h2>
         <ol class="steps">
-          <li>Your browser cuts the file into pieces, based on its content.</li>
-          <li>Each piece gets a fingerprint. The server says which ones you have not uploaded yet.</li>
-          <li>Only those are sent. If the internet drops, choose the file again and it continues.</li>
-          <li>Each version is just a list of pieces, so keeping old versions costs little space.</li>
+          <li>Your browser splits the file into pieces, based on its content.</li>
+          <li>Each piece gets a fingerprint. The server checks which pieces you haven't uploaded yet.</li>
+          <li>Only those pieces are uploaded. If your internet drops, choose the file again to continue.</li>
+          <li>A version is just a list of pieces, so old versions take up little extra space.</li>
         </ol>
-        <p class="muted">It helps less with ZIP, Word and Excel files. They are compressed, so a small edit changes most of the file.</p>
+        <p class="muted">It saves less with ZIP, Word and Excel files. They are compressed, so even a small edit changes most of the file.</p>
       </div>
     </section>
   </main>
-  <footer>A portfolio project made with Java, Spring Boot and PostgreSQL. It runs on a free server that sleeps when nobody visits, so the first page can take about a minute. Please do not upload private files.</footer>
+  <footer>A portfolio project made with Java, Spring Boot and PostgreSQL. It runs on a free server that sleeps when nobody is using it, so the first page can take about a minute to open. Please don't upload private files.</footer>
 </body>
 </html>

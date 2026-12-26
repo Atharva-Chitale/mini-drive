@@ -7,14 +7,15 @@
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/css/style.css">
   <script type="module" src="/js/signup.js"></script>
+  <script type="module" src="/js/demo.js"></script>
+  <script type="module" src="/js/preview.js"></script>
 </head>
-<body>
-  <header class="top-bar">
+<body class="account-page">
+  <main>
     <a class="logo" href="/"><img src="/favicon.svg" alt="">Mini Drive</a>
-  </header>
-  <main class="account-page">
-    <form class="panel" id="signup-form">
+    <form id="signup-form">
       <h1>Create an account</h1>
+      <p class="muted">Free, with 50 MB of space.</p>
       <label>Email
         <input type="email" name="email" autocomplete="email" required>
       </label>
@@ -23,8 +24,31 @@
       </label>
       <p class="error" id="error" role="alert"></p>
       <button>Sign up</button>
+      <p class="or">or</p>
+      <button type="button" class="soft" id="try-demo">Try demo without an account</button>
       <p class="muted">Already have an account? <a href="/login.html">Log in</a></p>
     </form>
   </main>
+  <aside>
+    <h2>Big file, small upload.</h2>
+    <p>Mini Drive splits a file into pieces and uploads only the ones that changed. Each square is one piece.</p>
+    <div class="panel preview">
+      <h3>First upload</h3>
+      <p class="muted">75 pieces uploaded, 25 MB</p>
+      <div class="squares" id="first-upload"></div>
+      <h3>After adding one line</h3>
+      <p class="muted">1 piece uploaded, 0.1 MB</p>
+      <div class="squares" id="second-upload"></div>
+      <div class="legend">
+        <span><i class="box sent"></i> Uploaded</span>
+        <span><i class="box"></i> Already stored</span>
+      </div>
+    </div>
+    <ul>
+      <li>Upload files of up to 25 MB.</li>
+      <li>If your internet drops, the upload continues where it stopped.</li>
+      <li>This is a portfolio project, so please don't upload private files.</li>
+    </ul>
+  </aside>
 </body>
 </html>

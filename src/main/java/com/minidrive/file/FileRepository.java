@@ -13,7 +13,8 @@ public class FileRepository {
 
     private static final String SELECT_FILES = """
             SELECT f.id, f.name, folder.name AS folder_name, f.latest_version,
-                   v.size_bytes, v.created_at AS saved_at
+                   v.size_bytes, v.created_at AS saved_at,
+                   (SELECT count(*) FROM file_shares s WHERE s.file_id = f.id) AS shared_with
             FROM files f
             JOIN file_versions v ON v.file_id = f.id AND v.version_no = f.latest_version
             LEFT JOIN folders folder ON folder.id = f.folder_id

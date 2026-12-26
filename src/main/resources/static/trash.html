@@ -11,10 +11,10 @@
 <body class="app">
   <nav class="menu">
     <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
-    <a href="/files.html">My files</a>
-    <a href="/upload.html">Upload</a>
-    <a href="/shared.html">Shared</a>
-    <a href="/trash.html" class="current">Trash</a>
+    <a class="files-link" href="/files.html">My files</a>
+    <a class="shared-link" href="/shared.html">Shared with me</a>
+    <a class="upload-link" href="/upload.html">Upload</a>
+    <a class="trash-link current" href="/trash.html">Trash</a>
     <div class="account">
       <span id="email"></span>
       <button class="soft small" id="logout">Log out</button>
@@ -24,12 +24,12 @@
     <div class="title-row">
       <h1>Trash</h1>
     </div>
-    <p class="muted">Files here still use your storage. Delete them forever to free the space.</p>
+    <p class="muted">Restore a file, or delete it forever to free up space.</p>
     <p id="message" role="status"></p>
     <ul class="panel list" id="files" hidden></ul>
     <div class="panel empty" id="empty" hidden>
       <h2>The trash is empty</h2>
-      <p class="muted">Files you delete appear here first, so you can bring them back.</p>
+      <p class="muted">Files you delete are kept here, so you can restore them.</p>
     </div>
   </main>
 </body>

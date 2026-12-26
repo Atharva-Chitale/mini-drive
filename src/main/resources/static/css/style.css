@@ -39,6 +39,11 @@ h2 {
   font-size: 22px;
 }
 
+h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
 a {
   color: var(--green);
 }
@@ -215,11 +220,6 @@ form label input {
   box-shadow: 0 24px 60px -30px rgb(23 95 66 / 45%);
 }
 
-.hero .panel p {
-  margin: 14px 0 0;
-  font-size: 15px;
-}
-
 .two-columns {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
@@ -278,19 +278,108 @@ footer {
   color: var(--muted);
 }
 
+/* Login and signup: form on the left, a preview on the right */
+
 .account-page {
   display: grid;
-  max-width: 440px;
-  margin: 5vh auto 40px;
-  padding: 0 20px;
+  grid-template-columns: 1fr 1.1fr;
+  min-height: 100vh;
 }
 
-.account-page .panel {
-  padding: 34px;
+.account-page main {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 32px 48px;
+  background: white;
+}
+
+.account-page form {
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+  padding-top: 24px;
+}
+
+.account-page form > .muted {
+  margin: 8px 0 0;
 }
 
 .account-page button {
   width: 100%;
+  padding: 12px 18px;
+}
+
+.account-page button + .muted {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  height: 1px;
+  content: "";
+  background: var(--line);
+}
+
+.account-page aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px clamp(32px, 5vw, 80px);
+  color: white;
+  background: var(--dark-green);
+}
+
+.account-page aside h2 {
+  max-width: 480px;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.1;
+}
+
+.account-page aside > p {
+  max-width: 460px;
+  margin: 16px 0 28px;
+  font-size: 18px;
+}
+
+.account-page aside .panel {
+  max-width: 540px;
+  color: var(--ink);
+  border: none;
+}
+
+.account-page aside ul {
+  max-width: 500px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-page aside li {
+  position: relative;
+  margin-bottom: 10px;
+  padding-left: 26px;
+}
+
+.account-page aside li::before {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 14px;
+  height: 12px;
+  content: "";
+  background: var(--yellow);
+  border-radius: 5px;
 }
 
 /* Pages after login: menu on the left, content on the right */
@@ -302,8 +391,11 @@ footer {
 }
 
 .menu {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
+  height: 100vh;
   gap: 4px;
   padding: 24px 16px;
   background: white;
@@ -320,6 +412,33 @@ footer {
   color: var(--muted);
   text-decoration: none;
   border-radius: 12px;
+}
+
+.menu a:not(.logo)::before {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  margin-right: 11px;
+  vertical-align: -4px;
+  content: "";
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.files-link {
+  --icon: url("/icons/files.svg");
+}
+
+.shared-link {
+  --icon: url("/icons/shared.svg");
+}
+
+.upload-link {
+  --icon: url("/icons/upload.svg");
+}
+
+.trash-link {
+  --icon: url("/icons/trash.svg");
 }
 
 .menu a:not(.logo):hover,
@@ -371,8 +490,8 @@ footer {
   color: white;
 }
 
-#sharing {
-  margin-top: 24px;
+.list-title {
+  margin: 28px 0 12px;
 }
 
 .share-form {
@@ -394,6 +513,17 @@ footer {
   background: white;
   border: 1px solid #93a39b;
   border-radius: 12px;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 20px;
+  padding: 12px 18px;
+  background: var(--light-yellow);
+  border-radius: 14px;
 }
 
 .search {
@@ -601,18 +731,98 @@ dialog::backdrop {
   gap: 10px;
 }
 
-/* One box is one chunk. A wider box is a bigger chunk. */
+/* One box is one piece of the file, with its number and size */
 
 .boxes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+  max-height: 620px;
+  padding: 2px;
+  overflow-y: auto;
 }
 
 .box {
-  height: 16px;
   background: var(--stored);
-  border-radius: 6px;
+  border-radius: 8px;
+}
+
+.boxes .box {
+  padding: 6px 10px;
+}
+
+.boxes .box strong,
+.boxes .box span {
+  display: block;
+  line-height: 1.35;
+}
+
+.boxes .box span {
+  font-size: 13px;
+}
+
+.squares {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: 4px;
+}
+
+.squares .box {
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+
+.preview h3 + .muted {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.preview .squares + h3 {
+  margin-top: 22px;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.number {
+  padding: 14px 18px;
+  background: var(--light-green);
+  border-radius: 14px;
+}
+
+.number.sent {
+  background: var(--light-yellow);
+}
+
+.number strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.bar {
+  height: 14px;
+  margin-top: 12px;
+  overflow: hidden;
+  background: var(--stored);
+  border-radius: 7px;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--yellow);
+}
+
+#pieces h3 {
+  margin-top: 26px;
+}
+
+#pieces h3 + .muted {
+  margin: 0 0 12px;
 }
 
 .box.waiting {
@@ -640,17 +850,19 @@ dialog::backdrop {
 }
 
 #explanation {
-  margin-top: 0;
+  margin: 14px 0 0;
 }
 
 .legend .box {
-  width: 24px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
 }
 
 /* Upload page */
 
 #result {
+  scroll-margin-top: 16px;
   margin-bottom: 20px;
 }
 
@@ -671,7 +883,7 @@ dialog::backdrop {
   position: relative;
   display: block;
   margin-bottom: 20px;
-  padding: 42px 24px;
+  padding: 28px 24px;
   text-align: center;
   background: white;
   border: 2px dashed #9dbfad;
@@ -733,12 +945,26 @@ dialog::backdrop {
     margin-top: 48px;
   }
 
+  .account-page {
+    display: block;
+  }
+
+  .account-page main {
+    padding: 20px 20px 40px;
+  }
+
+  .account-page aside {
+    padding: 40px 20px;
+  }
+
   .app {
     display: block;
   }
 
   .menu {
+    position: static;
     flex-flow: row wrap;
+    height: auto;
     align-items: center;
     padding: 12px 16px;
     border-right: none;
@@ -751,7 +977,16 @@ dialog::backdrop {
   }
 
   .menu a:not(.logo) {
-    padding: 8px 10px;
+    padding: 8px;
+    font-size: 15px;
+  }
+
+  .menu a:not(.logo)::before {
+    display: none;
+  }
+
+  .squares {
+    grid-template-columns: repeat(15, 1fr);
   }
 
   .menu .account {

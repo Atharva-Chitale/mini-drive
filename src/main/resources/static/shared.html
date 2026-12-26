@@ -11,10 +11,10 @@
 <body class="app">
   <nav class="menu">
     <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
-    <a href="/files.html">My files</a>
-    <a href="/upload.html">Upload</a>
-    <a href="/shared.html" class="current">Shared</a>
-    <a href="/trash.html">Trash</a>
+    <a class="files-link" href="/files.html">My files</a>
+    <a class="shared-link current" href="/shared.html">Shared with me</a>
+    <a class="upload-link" href="/upload.html">Upload</a>
+    <a class="trash-link" href="/trash.html">Trash</a>
     <div class="account">
       <span id="email"></span>
       <button class="soft small" id="logout">Log out</button>
@@ -29,7 +29,8 @@
     <div class="panel empty" id="empty" hidden>
       <img src="/folder.svg" alt="">
       <h2>Nothing shared with you yet</h2>
-      <p class="muted">When someone shares a file with your email, it appears here.</p>
+      <p class="muted">Files that other people share with you will appear here.</p>
+      <p class="muted">Want to try it alone? Open Mini Drive in a private window and start a second demo. Then share a file with the email shown in the menu there.</p>
     </div>
   </main>
 </body>

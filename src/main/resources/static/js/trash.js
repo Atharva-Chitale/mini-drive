@@ -51,7 +51,7 @@ async function restore(file) {
   if (response.ok) {
     message.textContent = `${file.name} is back in My files.`;
   } else if (response.status === 409) {
-    message.textContent = `Another file is already called ${file.name} there. Delete that one first.`;
+    message.textContent = `You already have a file called ${file.name} in that place. Move that one to the trash first.`;
   } else {
     message.textContent = "Could not restore it. Please try again.";
   }
@@ -59,12 +59,12 @@ async function restore(file) {
 }
 
 async function deleteForever(file) {
-  if (!confirm(`Delete ${file.name} and all its versions forever? You cannot undo this.`)) {
+  if (!confirm(`Delete ${file.name} and all its versions forever? This can't be undone.`)) {
     return;
   }
   const response = await send("DELETE", "/api/trash/" + file.id);
   message.textContent = response.ok
-    ? `${file.name} is deleted forever.`
+    ? `${file.name} was deleted forever.`
     : "Could not delete it. Please try again.";
   await showTrash();
 }

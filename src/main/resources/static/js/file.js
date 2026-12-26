@@ -12,7 +12,7 @@ const shareForm = document.getElementById("share-form");
 const shareMessage = document.getElementById("share-message");
 
 const SHARE_ERRORS = {
-  NO_SUCH_USER: "Nobody here uses this email. Ask them to sign up first.",
+  NO_SUCH_USER: "No account uses this email. Ask the person to sign up first.",
   OWN_EMAIL: "This is your own email.",
 };
 
@@ -34,8 +34,8 @@ async function showFile() {
     document.getElementById("sharing").hidden = false;
     await showPeople();
   } else {
-    const access = file.canEdit ? "You can view and change it." : "You can only view it.";
-    document.getElementById("access").textContent = `Shared by ${file.ownerEmail}. ${access}`;
+    const access = file.canEdit ? "You can view and edit it." : "You can view it, but not edit it.";
+    document.getElementById("access").textContent = `${file.ownerEmail} shared this file with you. ${access}`;
   }
 }
 
@@ -77,7 +77,7 @@ async function restore(version, button) {
   const response = await send("POST", `/api/files/${fileId}/versions/${version}/restore`);
   if (response.ok) {
     const saved = await response.json();
-    message.textContent = `Version ${version} is back. The latest version is now ${saved.version}.`;
+    message.textContent = `Version ${version} was restored and saved as version ${saved.version}.`;
     await showFile();
   } else {
     message.textContent = "Could not restore. Please try again.";
@@ -117,7 +117,7 @@ function makePerson(person) {
 async function stopSharing(person) {
   const response = await send("DELETE", `/api/files/${fileId}/shares/${person.userId}`);
   shareMessage.textContent = response.ok
-    ? `${person.email} cannot open this file any more.`
+    ? `${person.email} can no longer open this file.`
     : "Could not stop sharing. Please try again.";
   await showPeople();
 }
@@ -133,17 +133,14 @@ shareForm.addEventListener("submit", async (event) => {
     await showPeople();
   } else {
     const code = await readErrorCode(response);
-    shareMessage.textContent = SHARE_ERRORS[code] ?? "Could not share. Please check the email.";
+    shareMessage.textContent = SHARE_ERRORS[code] ?? "Could not share the file. Please check the email.";
   }
 });
 
 trash.addEventListener("click", async () => {
-  if (!confirm("Move this file to the trash? You can bring it back from there.")) {
-    return;
-  }
   const response = await send("DELETE", "/api/files/" + fileId);
   if (response.ok) {
-    location.href = "/files.html";
+    location.href = "/trash.html";
   } else {
     message.textContent = "Could not move it to the trash. Please try again.";
   }

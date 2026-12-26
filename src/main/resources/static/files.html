@@ -11,10 +11,10 @@
 <body class="app">
   <nav class="menu">
     <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
-    <a href="/files.html" class="current">My files</a>
-    <a href="/upload.html">Upload</a>
-    <a href="/shared.html">Shared</a>
-    <a href="/trash.html">Trash</a>
+    <a class="files-link current" href="/files.html">My files</a>
+    <a class="shared-link" href="/shared.html">Shared with me</a>
+    <a class="upload-link" href="/upload.html">Upload</a>
+    <a class="trash-link" href="/trash.html">Trash</a>
     <div class="account">
       <span id="email"></span>
       <button class="soft small" id="logout">Log out</button>
@@ -28,6 +28,7 @@
     </div>
     <input class="search" type="search" id="search" placeholder="Search all your files" aria-label="Search all your files">
     <p class="error" id="error" role="alert" hidden></p>
+    <div class="notice" id="notice" role="status" hidden></div>
     <div class="folders" id="folders"></div>
     <ul class="panel list" id="files" hidden></ul>
     <div class="panel empty" id="empty" hidden>

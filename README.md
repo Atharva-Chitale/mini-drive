@@ -2,6 +2,8 @@
 
 A small Google Drive that uploads only the parts of a file that changed.
 
+**Try it:** https://mini-drive-09b9.onrender.com (click "Try demo", no account needed. The first page can take about a minute.)
+
 Add one line to the top of a 25 MB CSV file and upload it again: Mini Drive sends about 0.1 MB, not 25 MB. Older versions stay and can be downloaded or restored.
 
 ![Upload page: a 10 MB file where only one piece was sent](docs/upload.png)
