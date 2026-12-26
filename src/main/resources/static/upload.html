@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload - Mini Drive</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/upload.js"></script>
+</head>
+<body class="app">
+  <nav class="menu">
+    <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
+    <a href="/files.html">My files</a>
+    <a href="/upload.html" class="current">Upload</a>
+    <div class="account">
+      <span id="email"></span>
+      <button class="soft small" id="logout">Log out</button>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="title-row">
+      <h1>Upload</h1>
+      <span class="muted" id="place"></span>
+    </div>
+    <label class="drop" id="drop">
+      <img src="/favicon.svg" alt="">
+      <strong>Drop a file here, or click to choose one</strong>
+      <span class="muted">Changed a file you already uploaded? Choose it again. Only the changed pieces are sent.</span>
+      <input type="file" id="file">
+    </label>
+    <div class="panel" id="result" hidden>
+      <div class="result">
+        <span id="badge"></span>
+        <div>
+          <strong id="file-name"></strong>
+          <span class="muted" id="summary" role="status"></span>
+        </div>
+      </div>
+      <p id="explanation"></p>
+      <div class="boxes" id="boxes"></div>
+      <div class="legend">
+        <span><i class="box sent"></i> Sent now</span>
+        <span><i class="box waiting"></i> Waiting to be sent</span>
+        <span><i class="box"></i> Already stored, not sent</span>
+      </div>
+    </div>
+    <div class="panel sample-panel">
+      <div>
+        <h2>No file to try?</h2>
+        <p class="muted">Use a 10 MB sample made in your browser. Then change one line and see how little is sent.</p>
+      </div>
+      <button class="soft" id="sample" disabled>Upload the sample file</button>
+    </div>
+    <div class="panel" id="hint">
+      <h2>Try it with your own file</h2>
+      <ol class="steps">
+        <li>Upload a text or CSV file of a few MB. The limit is 25 MB.</li>
+        <li>Open it on your computer, change one line and save it.</li>
+        <li>Upload it again. Almost every piece will already be stored.</li>
+      </ol>
+    </div>
+  </main>
+</body>
+</html>

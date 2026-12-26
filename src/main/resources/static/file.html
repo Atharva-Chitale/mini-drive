@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File details - Mini Drive</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/file.js"></script>
+</head>
+<body class="app">
+  <nav class="menu">
+    <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
+    <a href="/files.html">My files</a>
+    <a href="/upload.html">Upload</a>
+    <div class="account">
+      <span id="email"></span>
+      <button class="soft small" id="logout">Log out</button>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="title-row">
+      <h1 id="name"></h1>
+      <button class="danger" id="trash" hidden>Move to trash</button>
+    </div>
+    <p id="message" role="status"></p>
+    <ul class="panel list" id="versions" hidden></ul>
+  </main>
+</body>
+</html>

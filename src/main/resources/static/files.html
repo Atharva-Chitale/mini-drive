@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My files - Mini Drive</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/files.js"></script>
+</head>
+<body class="app">
+  <nav class="menu">
+    <a class="logo" href="/files.html"><img src="/favicon.svg" alt="">Mini Drive</a>
+    <a href="/files.html" class="current">My files</a>
+    <a href="/upload.html">Upload</a>
+    <div class="account">
+      <span id="email"></span>
+      <button class="soft small" id="logout">Log out</button>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="title-row">
+      <h1 id="title">My files</h1>
+      <button class="soft" id="new-folder">New folder</button>
+      <a class="button" id="upload-link" href="/upload.html">Upload a file</a>
+    </div>
+    <input class="search" type="search" id="search" placeholder="Search all your files" aria-label="Search all your files">
+    <p class="error" id="error" role="alert" hidden></p>
+    <div class="folders" id="folders"></div>
+    <ul class="panel list" id="files" hidden></ul>
+    <div class="panel empty" id="empty" hidden>
+      <img src="/folder.svg" alt="">
+      <h2 id="empty-title"></h2>
+      <p class="muted" id="empty-text"></p>
+    </div>
+
+    <dialog id="folder-dialog">
+      <form id="folder-form">
+        <h2>New folder</h2>
+        <label>Name
+          <input type="text" name="folderName" maxlength="255" required>
+        </label>
+        <p class="error" id="folder-error" role="alert"></p>
+        <div class="dialog-buttons">
+          <button type="button" class="soft" id="cancel">Cancel</button>
+          <button>Create</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in - Mini Drive</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body>
+  <header class="top-bar">
+    <a class="logo" href="/"><img src="/favicon.svg" alt="">Mini Drive</a>
+  </header>
+  <main class="account-page">
+    <form class="panel" id="login-form">
+      <h1>Welcome back</h1>
+      <label>Email
+        <input type="email" name="email" autocomplete="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <p class="error" id="error" role="alert"></p>
+      <button>Log in</button>
+      <p class="muted">New here? <a href="/signup.html">Create an account</a></p>
+    </form>
+  </main>
+</body>
+</html>
